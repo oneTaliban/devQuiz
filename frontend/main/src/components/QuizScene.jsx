@@ -32,7 +32,7 @@ const QuestionCube = ({ question, onAnswerSelect, position}) => {
                 ></meshStandardMaterial>
                 <Text
                     position={[0, 0, 1.1]}
-                    fontSize={0.3}
+                    fontSize={0.5}
                     color="white"
                     anchorX="center"
                     anchorY="center"
@@ -77,6 +77,7 @@ const AnswerSphere = ({optionKey, optionText, position, onselect}) => {
         <mesh
             ref={meshRef}
             position={position}
+            scale={hovered ? 1.3 : 1}
             onPointerOver={() => setHovered(true)}
             onPointerOut={() => setHovered(false)}
             onClick={() => onselect(optionKey)}
@@ -89,7 +90,7 @@ const AnswerSphere = ({optionKey, optionText, position, onselect}) => {
             ></meshStandardMaterial>
             <Text
                 position={[0, 0, 0.9]}
-                fontSize={0.2}
+                fontSize={0.4}
                 color="black"
                 anchorX="center"
                 anchorY="center"
@@ -114,7 +115,7 @@ const QuizScene = ({ currentQuestion, onAnswerSelect}) => {
         <OrbitControls enableZoom={true}></OrbitControls>
         <ambientLight intensity={0.6}></ambientLight>
         <pointLight position={[10, 10, 10]} intensity={1}></pointLight>
-        <Sparkles count={100} scale={10} size={2} speed={0.3}></Sparkles>
+        <Sparkles count={200} scale={10} size={3} speed={0.3}></Sparkles>
 
         {/* Central question display */}
         {currentQuestion && (
@@ -152,7 +153,7 @@ const QuizScene = ({ currentQuestion, onAnswerSelect}) => {
                     anchorX="center"
                     anchorY="center"
                 >
-                    {currentQuestion.category} - {currentQuestion.defficulty}
+                    {currentQuestion.category} - {currentQuestion.difficulty}
                 </Text>
             </>
         )}

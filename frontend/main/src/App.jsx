@@ -3,7 +3,11 @@ import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
 
-import { Canvas } from  '@react-three/drei'
+import { Canvas } from  '@react-three/fiber'
+import QuizScene from './components/QuizScene'
+import QuestionPanel from './components/QuestionPanel'
+import ProgressTracker from './components/ProgressTracker'
+import { generateUUID } from 'three/src/math/MathUtils.js'
 
 function App() {
 
@@ -11,9 +15,18 @@ function App() {
   const [participantId, setParticipantId] = useState(null);
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [progress, setProgress] = useState(null);
-  const [sessionId] = useState('default-session');
+  const [sessionId, setSessionId] = useState('24cbe170-f62c-48ea-95bb-9a0c80ca66a5');
 
   useEffect(() => {
+    
+    const stringToUuid = (input) => {
+      if (!input || typeof input !== 'string') {
+        return generateUUID();
+      }
+    };
+    console.log("UUid generated: ", stringToUuid());
+    setSessionId(stringToUuid());
+
     const ws = new WebSocket(`ws://localhost:8000/ws/quiz/${sessionId}/`);
 
     ws.onopen = () => {
@@ -26,14 +39,16 @@ function App() {
 
       switch (data.type) { 
         case 'connection_established':
-          setParticipantId(data.participantId);
+          console.log("Data for connection established", data);
+          setParticipantId(data.participant_id);
           break;
         
         case 'next_question':
           setCurrentQuestion(data.question);
+          console.log(data);
           break;
 
-        case 'answer_result':
+        case 'answer_results':
           console.log("Answer result: ", data);
           break;
         
@@ -53,14 +68,24 @@ function App() {
     return () => {
       ws.close();
     };
-  }, [sessionId]);
+  }, []);
+
+  useEffect(() => {
+    const timo = setTimeout(() => {
+      requestNextQuestion();
+    }, 10000);
+    
+    return () => {
+      clearTimeout(timo);
+    };
+  }, [currentQuestion]);
 
   const submitAnswer = (selectedAnswer) => {
     if (socket && currentQuestion) {
       socket.send(JSON.stringify({
         type: 'answer_submitted',
         question_id: currentQuestion.id,
-        selcted_answer: selectedAnswer
+        selected_answer: selectedAnswer
       }));
     }
   };
@@ -76,16 +101,25 @@ function App() {
   return (
     <div className="w-full h-screen bg-gradient-to-br from-purple-900 to-blue-900 relative">
       {/* 3D canvas */}
-      <Canvas className="absolute inset-0">
-
+      <Canvas className="absolute inset-0 min-h-screen">
+        <QuizScene
+          currentQuestion={currentQuestion}
+          onAnswerSelect={submitAnswer}
+        ></QuizScene>
       </Canvas>
 
       {/* UI overlay */}
-      <div className="absolute top-4 right-4 left-4 z-10">
-
+      <div className="absolute top-4 right-4 left-4 z-10 hidden md:block ">
+        <ProgressTracker progress={progress} participantId={participantId}></ProgressTracker>
       </div>
 
-      <div className="absolute bottom-4 left-4 right-4 z-10"></div>
+      <div className="absolute bottom-4 left-4 right-4 z-10 hidden md:block">
+        <QuestionPanel
+          question={currentQuestion}
+          onAnswerSelect={submitAnswer}
+          onNextQuestion={requestNextQuestion}
+        ></QuestionPanel>
+      </div>
     </div>
   )
 }

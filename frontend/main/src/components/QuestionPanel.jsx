@@ -20,7 +20,7 @@ const QuestionPanel = ({ question, onAnswerSelect, onNextQuestion}) => {
                     {question.category}
                 </span>
                 <span className="inline-block bg-blue-500 text-xs px-2 py-1 rounded">
-                    {question.defficulty}
+                    {question.difficulty}
                 </span>
             </div>
             <div className="text-sm text-gray-300">
@@ -30,14 +30,14 @@ const QuestionPanel = ({ question, onAnswerSelect, onNextQuestion}) => {
 
         <h2 className="text-xl font-semibold mb-6">{question.text}</h2>
 
-        <div className="grid grid-cols-2 gap-4 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             {Object.entries(question.options).map(([key, value], index) => (
                 <button
                     key={key}
                     onClick={() => onAnswerSelect(key)}
-                    className='bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-105 text-left'
+                    className='bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg transition-all duration-200 cursor-pointer transform hover:scale-105 text-left'
                 >
-                    <span className="font-bold">{key}:</span>
+                    <span className="font-bold">{key} :</span>{' '}
                     {value}
                 </button>
             ))}

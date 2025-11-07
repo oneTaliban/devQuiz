@@ -2,13 +2,13 @@ import { usePerformanceMonitor } from '@react-three/drei';
 import React from 'react'
 
 const ProgressTracker = ({ progress, participantId}) => {
-    const useProgress = progress[participantId]
+    const useProgress = progress ? progress[participantId] : null ;
 
     if (!useProgress) {
         return (
             <div className="bg-black/50 backdrop-blur-sm rounded-lg p-4 text-white">
                 <div className="flex items-center space-x-4">
-                    <div className="animate-spin rounded-full h-6 w-6 boder-b-2 border-white"></div>
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white"></div>
                     <span>Connection to quiz...</span>
                 </div>
             </div>

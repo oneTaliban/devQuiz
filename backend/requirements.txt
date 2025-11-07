@@ -1,0 +1,6 @@
+Django
+daphne
+djangorestframework
+channels
+django-cors-headers
+python-decouple

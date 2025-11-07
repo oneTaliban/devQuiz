@@ -25,7 +25,7 @@ class Question(models.Model):
     correct_answer = models.CharField(max_length=1)
     defficulty = models.CharField(max_length=10, choices=DIFFICULTY_CHOICES)
     category = models.CharField(max_length=100)
-    expanation = models.TextField(blank=True)
+    explanation = models.TextField(blank=True)
 
 class ParticipantAnswers(models.Model):
     participant = models.ForeignKey(Participant, on_delete=models.CASCADE)

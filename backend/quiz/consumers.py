@@ -26,7 +26,7 @@ class QuizConsumer(AsyncWebsocketConsumer):
 
         #Send welcome message with participant id
         await self.send(text_data=json.dumps({
-            'type': 'connection_establisbed',
+            'type': 'connection_established',
             'message': 'Connected to quiz session',
             'participant_id': str(self.participant.id),
             'session_id': str(self.session_id)
@@ -46,16 +46,16 @@ class QuizConsumer(AsyncWebsocketConsumer):
         message_type = data.get('type')
 
         if message_type == 'answer_submitted':
-            await self
+            await self.handle_answer_submission(data)
         elif message_type == 'request_next_question':
             await self.send_next_question()
 
     async def handle_answer_submission(self, data):
         question_id = data.get('question_id')
-        selected_answer = data.get('selected_ansewer')
-
+        selected_answer = data.get('selected_answer')
+        print(data)
         #save answer and check correctness
-        result = self.save_answer(question_id, selected_answer)
+        result = await self.save_answer(question_id, selected_answer)
 
         #send result back to the user 
         await self.send(text_data=json.dumps({
@@ -90,7 +90,7 @@ class QuizConsumer(AsyncWebsocketConsumer):
             await self.send(text_data=json.dumps({
                 'type': 'next_question',
                 'question': {
-                    'id': str(question),
+                    'id': str(question.id),
                     'text': question.text,
                     'options': question.options,
                     'difficulty': question.defficulty,
@@ -105,7 +105,7 @@ class QuizConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def create_participant(self):
-        return Participant.objects.create(session=self.session_id)
+        return Participant.objects.create(session=self.session)
 
     @database_sync_to_async
     def get_random_question(self):
@@ -115,6 +115,8 @@ class QuizConsumer(AsyncWebsocketConsumer):
     def save_answer(self, question_id, selected_answer):
         question = Question.objects.get(id=question_id)
         is_correct = selected_answer == question.correct_answer
+        print("is correct : ",is_correct)
+        print(selected_answer)
 
         ParticipantAnswers.objects.create(
             participant = self.participant,
